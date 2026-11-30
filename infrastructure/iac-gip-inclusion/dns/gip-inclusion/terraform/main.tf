@@ -160,8 +160,8 @@ module "dns-gip-inclusion" {
       data = "site-institutionnel-2025-proxy.osc-fr1.scalingo.io."
       type = "ALIAS"
     },
-    "yes-we-hack" = {
-      name = "verification-domain-sso"
+    "yes-we-hack-sso-domain-verification" = {
+      name = ""
       data = "J28lToSM=7014e4ab9752123ff3d3d8e43c975a98"
       type = "TXT"
     },
