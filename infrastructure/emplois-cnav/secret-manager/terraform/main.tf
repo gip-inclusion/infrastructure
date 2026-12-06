@@ -12,6 +12,13 @@ terraform {
   required_version = ">= 1.11"
 }
 
+# Every secret sits in the folder (path) of its scope: the IAM applications of the Kubernetes cluster only read
+# their own folder (cf. emplois-cnav/iam), so that an environment cannot read the secrets of another one
+# - /infrastructure: the cluster components (ArgoCD, Authentik, logs collector)
+# - /<environment>: the applications of an environment
+
+# Stays at the root: it holds the tunnel addresses of every environment, read by all of them and by
+# emplois-cnav/instances/strongswan
 resource "scaleway_secret" "cnav_vpn_config" {
   name        = "cnav-vpn-config"
   protected   = true
@@ -21,6 +28,7 @@ resource "scaleway_secret" "cnav_vpn_config" {
 
 resource "scaleway_secret" "argocd_oidc" {
   name        = "argocd-oidc"
+  path        = "/infrastructure"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -28,6 +36,7 @@ resource "scaleway_secret" "argocd_oidc" {
 
 resource "scaleway_secret" "argocd_sops_age_key" {
   name        = "argocd-sops-age-key"
+  path        = "/infrastructure"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -37,6 +46,7 @@ resource "scaleway_secret" "argocd_sops_age_key" {
 # Token is created manually to keep it out of the Terraform state
 resource "scaleway_secret" "cockpit_kubernetes_logs_token" {
   name        = "cockpit-kubernetes-logs-token"
+  path        = "/infrastructure"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -44,6 +54,7 @@ resource "scaleway_secret" "cockpit_kubernetes_logs_token" {
 
 resource "scaleway_secret" "authentik" {
   name        = "authentik"
+  path        = "/infrastructure"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -63,6 +74,7 @@ ephemeral "random_password" "authentik_db" {
 
 resource "scaleway_secret" "authentik_database" {
   name        = "authentik-database"
+  path        = "/infrastructure"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -81,6 +93,7 @@ resource "scaleway_secret_version" "authentik_database" {
 # here; the content (host/port/name) is pushed by emplois-cnav/database.
 resource "scaleway_secret" "authentik_database_connection" {
   name        = "authentik-database-connection"
+  path        = "/infrastructure"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -101,6 +114,7 @@ resource "scaleway_secret" "api_relay_cnav_django" {
   for_each = var.api_relay_environments
 
   name        = "api-relay-django-${each.key}"
+  path        = "/${each.key}"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -162,6 +176,7 @@ resource "scaleway_secret" "api_relay_cnav_database" {
   for_each = var.api_relay_environments
 
   name        = "api-relay-database-${each.key}"
+  path        = "/${each.key}"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -186,6 +201,7 @@ resource "scaleway_secret" "api_relay_cnav_database_connection" {
   for_each = var.api_relay_environments
 
   name        = "api-relay-database-connection-${each.key}"
+  path        = "/${each.key}"
   protected   = true
   description = var.managed
   type        = "key_value"
@@ -206,6 +222,7 @@ resource "scaleway_secret" "api_relay_cnav_api_token" {
   for_each = var.api_relay_environments
 
   name        = "api-relay-api-token-${each.key}"
+  path        = "/${each.key}"
   protected   = true
   description = var.managed
   type        = "key_value"
