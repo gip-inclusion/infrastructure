@@ -52,10 +52,10 @@ resource "scaleway_iam_ssh_key" "xavier" {
   public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP74cO0JuO+nNmeS4MfiafzyyYvkub4Lw56fUWhKnHdK"
 }
 
-# Kubernetes cluster IAM Application
-# Used by External Secrets Operator and for pulling images from Container Registry.
-# The API key must be created manually via Scaleway console to avoid storing secrets in Terraform state.
-# See emplois-cnav-ops README for bootstrap instructions.
+# Legacy Kubernetes cluster IAM Application
+# Used by External Secrets Operator and for pulling images from Container Registry: its single API key reads the
+# secrets of every environment and sits in the image pull secret of every namespace
+# FIXME(leo): delete it with its policy once the cluster uses the applications below
 resource "scaleway_iam_application" "kubernetes" {
   name            = "emplois-cnav-kubernetes"
   description     = var.managed
@@ -68,6 +68,52 @@ resource "scaleway_iam_policy" "kubernetes_readonly" {
   application_id = scaleway_iam_application.kubernetes.id
   rule {
     permission_set_names = ["SecretManagerReadOnly", "SecretManagerSecretAccess", "ContainerRegistryReadOnly"]
+    project_ids          = [data.scaleway_account_project.emplois_cnav.id]
+  }
+}
+
+# Kubernetes cluster - IAM Applications reading Secret Manager: one for the cluster components (infrastructure)
+# and one per environment
+# External Secrets Operator uses their API keys: each one only reads the secrets of its own folder, so that an
+# environment cannot read the secrets of another one
+# The API keys must be created manually via Scaleway console to avoid storing secrets in Terraform state
+# See emplois-cnav-ops README for bootstrap instructions
+resource "scaleway_iam_application" "kubernetes_secrets" {
+  for_each = local.kubernetes_secrets_conditions
+
+  name            = "emplois-cnav-kubernetes-secrets-${each.key}"
+  description     = var.managed
+  organization_id = data.scaleway_account_project.emplois_cnav.organization_id
+}
+
+resource "scaleway_iam_policy" "kubernetes_secrets" {
+  for_each = local.kubernetes_secrets_conditions
+
+  name           = "emplois-cnav-kubernetes-secrets-${each.key}"
+  description    = var.managed
+  application_id = scaleway_iam_application.kubernetes_secrets[each.key].id
+  rule {
+    permission_set_names = ["SecretManagerReadOnly", "SecretManagerSecretAccess"]
+    project_ids          = [data.scaleway_account_project.emplois_cnav.id]
+    condition            = each.value
+  }
+}
+
+# Kubernetes cluster - IAM Application pulling the images from the Container Registry
+# Its API key is the image pull secret of the application namespaces: it gives no access to Secret Manager
+# The API key must be created manually via Scaleway console to avoid storing secrets in Terraform state
+resource "scaleway_iam_application" "kubernetes_registry" {
+  name            = "emplois-cnav-kubernetes-registry"
+  description     = var.managed
+  organization_id = data.scaleway_account_project.emplois_cnav.organization_id
+}
+
+resource "scaleway_iam_policy" "kubernetes_registry" {
+  name           = "emplois-cnav-kubernetes-registry"
+  description    = var.managed
+  application_id = scaleway_iam_application.kubernetes_registry.id
+  rule {
+    permission_set_names = ["ContainerRegistryReadOnly"]
     project_ids          = [data.scaleway_account_project.emplois_cnav.id]
   }
 }
