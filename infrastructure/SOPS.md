@@ -135,7 +135,7 @@ Attention l'ordre importe : le premier match l'emporte !
 ```bash
 # 1. Retirer la pubkey de l'opérateur de .sops.yaml (alias et toutes les creation_rules)
 
-# 2. Re-wrap la data key sur tous les fichiers chiffrés
+# 2. Mettre à jour les recipients et régénérer la data key de tous les fichiers chiffrés
 make sops-rotate-keys
 
 # 3. Commit
@@ -143,8 +143,10 @@ git add .sops.yaml '**/secrets.enc.yaml'
 git commit -m "chore(sops): remove <name> from recipients"
 ```
 
-⚠️ **Important** : `sops updatekeys` empêche l'ex-opérateur de déchiffrer les **futures** versions,
-mais s'il a clone le repo avant son départ, il a déjà vu toutes les versions précédentes.
+⚠️ **Important** : `make sops-rotate-keys` régénère la data key (`sops rotate`), ce qui empêche l'ex-opérateur de
+déchiffrer les **futures** versions. `sops updatekeys` seul ne suffit pas : il garde la data key, que l'ex-opérateur
+retrouve dans l'historique Git.
+Mais s'il a cloné le repo avant son départ, il a déjà vu toutes les versions précédentes.
 Pour les valeurs encore actives et réellement sensibles, **rotater la valeur source** en plus :
 
 - IPs personnelles dans une allowlist : déjà retirées naturellement

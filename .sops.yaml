@@ -1,8 +1,8 @@
 # SOPS configuration — see infrastructure/SOPS.md
 #
 # Recipients are AGE public keys. Each user and the CI runner own a distinct private key.
-# Adding/removing a recipient requires running `make sops-rotate-keys` to re-wrap the data key
-# on every encrypted file.
+# Adding/removing a recipient requires running `make sops-rotate-keys` to update the recipients
+# and the data key of every encrypted file.
 
 keys:
   - &ci              age1q9qyhryg9zmwywfy92468knc2n5zr2j66e73kw5mzc28fs6m5u4qpazpma
