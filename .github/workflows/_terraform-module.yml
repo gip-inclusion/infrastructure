@@ -45,7 +45,7 @@ permissions:
   actions: read
 
 env:
-  TERRAFORM_VERSION: "1.17.2"
+  TERRAFORM_VERSION: "1.17.3"
   PLAN_DIR: /dev/shm/tfplan
   PLAN_BIN: /dev/shm/tfplan/tfplan.bin
 
