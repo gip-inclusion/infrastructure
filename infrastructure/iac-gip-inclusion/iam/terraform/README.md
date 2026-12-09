@@ -20,7 +20,6 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
-| [scaleway_iam_api_key.terraform_ci_api_key](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_api_key) | resource |
 | [scaleway_iam_application.terraform_ci](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_application) | resource |
 | [scaleway_iam_group.emplois_cnav](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_group) | resource |
 | [scaleway_iam_policy.emplois_cnav](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs/resources/iam_policy) | resource |
@@ -42,8 +41,5 @@ No modules.
 
 ## Outputs
 
-| Name | Description |
-| ---- | ----------- |
-| <a name="output_ci_access_key"></a> [ci\_access\_key](#output\_ci\_access\_key) | n/a |
-| <a name="output_ci_secret_key"></a> [ci\_secret\_key](#output\_ci\_secret\_key) | n/a |
+No outputs.
 <!-- END_TF_DOCS -->
