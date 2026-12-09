@@ -24,15 +24,6 @@ resource "scaleway_iam_application" "terraform_ci" {
 # Its default project must be the `terraform` project: when authenticating Object Storage operations,
 # SCW uses the default project linked to the API key.
 
-# Forget the API key Terraform used to manage, without destroying it: the CI still authenticates with it
-# FIXME(leo): remove this block once applied
-removed {
-  from = scaleway_iam_api_key.terraform_ci_api_key
-
-  lifecycle {
-    destroy = false
-  }
-}
 
 resource "scaleway_iam_policy" "terraform_ci" {
   name           = "terraform-ci"
