@@ -52,26 +52,6 @@ resource "scaleway_iam_ssh_key" "xavier" {
   public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP74cO0JuO+nNmeS4MfiafzyyYvkub4Lw56fUWhKnHdK"
 }
 
-# Legacy Kubernetes cluster IAM Application
-# Used by External Secrets Operator and for pulling images from Container Registry: its single API key reads the
-# secrets of every environment and sits in the image pull secret of every namespace
-# FIXME(leo): delete it with its policy once the cluster uses the applications below
-resource "scaleway_iam_application" "kubernetes" {
-  name            = "emplois-cnav-kubernetes"
-  description     = var.managed
-  organization_id = data.scaleway_account_project.emplois_cnav.organization_id
-}
-
-# Kubernetes cluster - Policy for reading secrets and pulling container images
-resource "scaleway_iam_policy" "kubernetes_readonly" {
-  name           = "emplois-cnav-kubernetes-readonly"
-  application_id = scaleway_iam_application.kubernetes.id
-  rule {
-    permission_set_names = ["SecretManagerReadOnly", "SecretManagerSecretAccess", "ContainerRegistryReadOnly"]
-    project_ids          = [data.scaleway_account_project.emplois_cnav.id]
-  }
-}
-
 # Kubernetes cluster - IAM Applications reading Secret Manager: one for the cluster components (infrastructure)
 # and one per environment
 # External Secrets Operator uses their API keys: each one only reads the secrets of its own folder, so that an
