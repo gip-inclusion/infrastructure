@@ -19,12 +19,19 @@ resource "scaleway_iam_application" "terraform_ci" {
   description = var.managed
 }
 
-resource "scaleway_iam_api_key" "terraform_ci_api_key" {
-  application_id = scaleway_iam_application.terraform_ci.id
-  description    = var.managed
-  # When authenticating Object Storage operations, SCW uses the default project
-  # linked to the API key.
-  default_project_id = data.scaleway_account_project.terraform.project_id
+# The API key of terraform-ci is created by hand and only stored in the GitHub secrets of this repository,
+# so that its secret key is never stored in a Terraform state.
+# Its default project must be the `terraform` project: when authenticating Object Storage operations,
+# SCW uses the default project linked to the API key.
+
+# Forget the API key Terraform used to manage, without destroying it: the CI still authenticates with it
+# FIXME(leo): remove this block once applied
+removed {
+  from = scaleway_iam_api_key.terraform_ci_api_key
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "scaleway_iam_policy" "terraform_ci" {
