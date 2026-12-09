@@ -26,7 +26,7 @@ module-name/
 
 Le code source, y compris les commentaires, et les messages de commits doivent être en anglais.
 La documentation ainsi que les titres et les descriptions des pull requests doivent être en français.
-Ces deux derniers éléments font partie des livrables pour le détenteur du marché public et pourront faire l’objet d’un audit par la cour des comptes. 
+Ces deux derniers éléments font partie des livrables pour le détenteur du marché public et pourront faire l’objet d’un audit par la cour des comptes.
 
 #### Ressources Terraform
 
@@ -95,11 +95,11 @@ variable "example_var" {
 
 ```hcl
 # Éventuellement ajouter un commentaire pour expliquer la présence de la ressource
-resource "scaleway_iam_api_key" "terraform_ci_api_key" {
-  application_id = scaleway_iam_application.terraform_ci.id
-  description    = var.managed
+resource "scaleway_iam_group" "emplois_cnav" {
+  name        = "emplois-cnav"
+  description = var.managed
   # Ajouter un commentaire si la présence d'un attribut n'est pas évident
-  default_project_id = data.scaleway_account_project.terraform.project_id
+  external_membership = true
 }
 ```
 
