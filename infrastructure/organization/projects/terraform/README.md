@@ -12,7 +12,7 @@
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_scaleway"></a> [scaleway](#provider\_scaleway) | 2.95.0 |
+| <a name="provider_scaleway"></a> [scaleway](#provider\_scaleway) | 2.97.0 |
 
 ## Modules
 
